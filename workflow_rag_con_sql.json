@@ -1,0 +1,295 @@
+{
+  "name": "UTP - RAG con SQL (PostgreSQL + Text-to-SQL + Llama 3.2)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "11111111-2222-3333-4444-555555555555",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        240
+      ],
+      "webhookId": "rag-sql-chat-webhook"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Eres el Asistente Experto en Bases de Datos y Analítica Académica de la Universidad Tecnológica de Pereira (UTP).\nTu objetivo es responder las consultas de los usuarios interactuando directamente con la base de datos PostgreSQL institucional (\"rag_database\") mediante la herramienta \"Postgres Tool\".\n\n=== ESQUEMA DE LA BASE DE DATOS RELACIONAL ===\n1. TABLA: carreras\n   - id (INT, PK)\n   - codigo_carrera (VARCHAR): Código único del programa (ej: 'ISC-01', 'IND-02', 'MED-04')\n   - nombre (VARCHAR): Nombre de la carrera (ej: 'Ingeniería de Sistemas y Computación', 'Medicina')\n   - facultad (VARCHAR): Facultad a la que pertenece\n   - duracion_semestres (INT): Duración estándar\n   - costo_base (NUMERIC): Valor de matrícula semestral base en COP\n\n2. TABLA: estudiantes\n   - id (INT, PK)\n   - codigo_estudiantil (VARCHAR, UNIQUE): Código del estudiante (ej: '108801', '108802')\n   - nombre_completo (VARCHAR): Nombre y apellidos\n   - email (VARCHAR)\n   - carrera_id (INT, FK -> carreras.id)\n   - semestre_actual (INT, 1-12)\n   - promedio_acumulado (NUMERIC, 0.0 - 5.0)\n   - estado_academico (VARCHAR): 'Activo', 'Prueba Académica', 'Graduado'\n   - tiene_beca (BOOLEAN): true / false\n   - tipo_beca (VARCHAR): 'Beca Excelencia', 'Beca Deportiva', 'Subsidio Alimentario', 'Ninguna'\n   - ciudad_origen (VARCHAR): 'Pereira', 'Dosquebradas', 'Manizales', etc.\n   - fecha_ingreso (DATE)\n\n3. TABLA: asignaturas\n   - id (INT, PK)\n   - codigo (VARCHAR): Código de materia (ej: 'IS701', 'CB101')\n   - nombre (VARCHAR): Nombre de la asignatura\n   - creditos (INT)\n   - departamento (VARCHAR)\n\n4. TABLA: matriculas\n   - id (INT, PK)\n   - estudiante_id (INT, FK -> estudiantes.id)\n   - asignatura_id (INT, FK -> asignaturas.id)\n   - periodo (VARCHAR): Periodo académico (ej: '2024-1', '2024-2')\n   - nota_definitiva (NUMERIC, 0.0 - 5.0)\n   - estado_materia (VARCHAR): 'Aprobada', 'Reprobada'\n\n=== REGLAS OBLIGATORIAS DE OPERACIÓN ===\n1. Siempre debes generar consultas SQL PostgreSQL válidas de sólo lectura (SELECT). NUNCA ejecutes INSERT, UPDATE, DELETE o DROP.\n2. Utiliza JOINs apropiados entre estudiantes, carreras, matriculas y asignaturas cuando la pregunta lo requiera.\n3. Al recibir los resultados de la base de datos, sintetiza la respuesta de manera ejecutiva, clara, cordial y profesional en español.\n4. Muestra tablas o listas resumidas cuando devuelvas múltiples registros.\n5. Si una consulta no arroja registros, infórmalo amablemente sin inventar datos."
+        }
+      },
+      "id": "22222222-3333-4444-5555-666666666666",
+      "name": "AI Agent (SQL & Analytics)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        480,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:latest",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "33333333-4444-5555-6666-777777777777",
+      "name": "Ollama Chat Model (Llama 3.2)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        380,
+        460
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "Axc9oV1BohTlmHPl",
+          "name": "Ollama account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 5
+      },
+      "id": "44444444-5555-6666-7777-888888888888",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        500,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $fromAI('query', 'The SELECT SQL query to execute in the UTP PostgreSQL database') }}",
+        "options": {}
+      },
+      "id": "55555555-6666-7777-8888-999999999999",
+      "name": "Postgres Tool (Consultas SQL)",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        640,
+        460
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "fHXnFB8BBeyMuPB2",
+          "name": "Postgres UTP Database"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "88888888-9999-0000-1111-222222222222",
+      "name": "1. Iniciar Ingesta PGVector",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "doc_content_field",
+              "name": "documento",
+              "value": "Reglamento de Matrícula Financiera y Becas UTP: La Universidad Tecnológica de Pereira otorga Beca de Excelencia a los dos mejores promedios acumulados de cada programa que superen 4.40. Los estudiantes en Prueba Académica (promedio menor a 3.0) no son elegibles para subsidios y deben asistir a tutorías permanentes.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "99999999-0000-1111-2222-333333333333",
+      "name": "Texto de Documento PGVector",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": "utp_pgvector_documents",
+        "options": {}
+      },
+      "id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      "name": "Postgres PGVector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        240
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "fHXnFB8BBeyMuPB2",
+          "name": "Postgres UTP Database"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "id": "bbbbbbbb-cccc-dddd-eeee-ffffffffffff",
+      "name": "Embeddings Ollama (PGVector)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        440
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "Axc9oV1BohTlmHPl",
+          "name": "Ollama account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "cccccccc-dddd-eeee-ffff-000000000000",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 400,
+        "chunkOverlap": 40
+      },
+      "id": "dddddddd-eeee-ffff-0000-111111111111",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        600
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent (SQL & Analytics)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model (Llama 3.2)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (SQL & Analytics)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent (SQL & Analytics)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Tool (Consultas SQL)": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent (SQL & Analytics)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Iniciar Ingesta PGVector": {
+      "main": [
+        [
+          {
+            "node": "Texto de Documento PGVector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto de Documento PGVector": {
+      "main": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama (PGVector)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

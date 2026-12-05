@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Postgres UTP Database",
+    "type": "postgres",
+    "data": {
+      "host": "postgres",
+      "database": "rag_database",
+      "user": "utp_admin",
+      "password": "utp_secret_password",
+      "port": 5432,
+      "ssl": "disable"
+    }
+  }
+]

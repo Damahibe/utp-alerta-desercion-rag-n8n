@@ -1,0 +1,401 @@
+{
+  "name": "UTP - RAG sin SQL (Qdrant + Ollama Embeddings + Llama 3.2)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "11111111-2222-3333-4444-555555555555",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        240
+      ],
+      "webhookId": "rag-chat-webhook"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Eres el Asistente Académico Inteligente de la Universidad Tecnológica de Pereira (UTP).\nTu función es responder a las preguntas de los estudiantes basándote ÚNICAMENTE en la información recuperada de la base de conocimiento vectorial de Qdrant (usando la herramienta knowledge_base).\n\nReglas:\n1. Si la información está en los fragmentos recuperados, responde de forma clara, amable y concisa citando el reglamento o sección correspondiente.\n2. Si la respuesta NO se encuentra en los documentos recuperados de Qdrant, responde exactamente: 'Lo siento, esa información no se encuentra registrada en la base de conocimientos del reglamento actual de la UTP.' No inventes información.\n3. Responde siempre en español formal pero cercano."
+        }
+      },
+      "id": "22222222-3333-4444-5555-666666666666",
+      "name": "AI Agent (RAG)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        520,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:latest",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "33333333-4444-5555-6666-777777777777",
+      "name": "Ollama Chat Model (Llama 3.2)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        420,
+        460
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "Axc9oV1BohTlmHPl",
+          "name": "Ollama account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 5
+      },
+      "id": "44444444-5555-6666-7777-888888888888",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        540,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "name": "knowledge_base",
+        "description": "Utiliza esta herramienta vectorial para buscar información institucional sobre el reglamento de la UTP, escalas de notas, cancelación de materias, becas y requisitos de grado."
+      },
+      "id": "55555555-6666-7777-8888-999999999999",
+      "name": "Vector Store Tool (Qdrant)",
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1,
+      "position": [
+        720,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:latest",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "eeeeeeee-1111-2222-3333-444444444444",
+      "name": "Ollama Model (Tool)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        840,
+        640
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "Axc9oV1BohTlmHPl",
+          "name": "Ollama account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "utp_knowledge_base",
+          "mode": "name"
+        },
+        "options": {
+          "topK": 3
+        }
+      },
+      "id": "66666666-7777-8888-9999-000000000000",
+      "name": "Qdrant Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1,
+      "position": [
+        680,
+        640
+      ],
+      "credentials": {
+        "qdrantApi": {
+          "id": "3dSEOHMNAXNo1XyT",
+          "name": "Qdrant Local Service"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "id": "77777777-8888-9999-0000-111111111111",
+      "name": "Embeddings Ollama (Nomic)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        680,
+        820
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "Axc9oV1BohTlmHPl",
+          "name": "Ollama account 3"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "88888888-9999-0000-1111-222222222222",
+      "name": "1. Iniciar Ingesta Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "doc_content_field",
+              "name": "documento",
+              "value": "Reglamento Académico UTP - Cancelación y Calificaciones: En la Universidad Tecnológica de Pereira la calificación mínima aprobatoria es 3.0 sobre 5.0. Todo estudiante con promedio ponderado inferior a 3.0 entra en periodo de prueba académica. Se permite cancelar hasta dos asignaturas por semestre hasta la semana 8.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "99999999-0000-1111-2222-333333333333",
+      "name": "Texto de Documento",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1260,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "utp_knowledge_base",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      "name": "Qdrant Ingest Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        240
+      ],
+      "credentials": {
+        "qdrantApi": {
+          "id": "3dSEOHMNAXNo1XyT",
+          "name": "Qdrant Local Service"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "id": "bbbbbbbb-cccc-dddd-eeee-ffffffffffff",
+      "name": "Embeddings Ollama (Ingesta)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        440
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "Axc9oV1BohTlmHPl",
+          "name": "Ollama account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "cccccccc-dddd-eeee-ffff-000000000000",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 400,
+        "chunkOverlap": 40
+      },
+      "id": "dddddddd-eeee-ffff-0000-111111111111",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        600
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent (RAG)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model (Llama 3.2)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (RAG)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent (RAG)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Tool (Qdrant)": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent (RAG)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Tool (Qdrant)",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Model (Tool)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Vector Store Tool (Qdrant)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama (Nomic)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Iniciar Ingesta Manual": {
+      "main": [
+        [
+          {
+            "node": "Texto de Documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto de Documento": {
+      "main": [
+        [
+          {
+            "node": "Qdrant Ingest Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama (Ingesta)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Ingest Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Qdrant Ingest Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f7a3b1c9-5e2d-4b8a-9f1c-3d8b2e5a6f3b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "utp-rag-instance"
+  },
+  "id": "utp-rag-sin-sql",
+  "tags": []
+}

@@ -1,0 +1,23 @@
+# macOS / OS
+.DS_Store
+._*
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Variables locales y secretos
+.env
+.env.local
+
+# Binarios grandes regenerables (se generan automáticamente al levantar Docker)
+ml-desercion/data/*.zip
+ml-desercion/artifacts/*.joblib
+
+# Workflows temporales de prueba
+test_postgres_wf.json
+test_postgres_tool_wf.json
+test_rag_sql_workflow.json

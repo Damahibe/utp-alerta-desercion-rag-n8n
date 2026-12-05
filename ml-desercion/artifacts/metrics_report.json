@@ -1,0 +1,178 @@
+{
+  "dataset": {
+    "name": "Predict Students' Dropout and Academic Success",
+    "source": "UCI Machine Learning Repository (ID 697)",
+    "doi": "10.24432/C5MC89",
+    "rows": 4424,
+    "features": 36,
+    "null_values": 0,
+    "class_distribution": {
+      "Dropout": 1421,
+      "Enrolled": 794,
+      "Graduate": 2209
+    },
+    "train_rows": 3539,
+    "test_rows": 885
+  },
+  "selected_model": "XGBoost",
+  "models_comparison": [
+    {
+      "model": "Regresión Logística",
+      "recall_dropout": 0.6831,
+      "precision_dropout": 0.8472,
+      "f1_dropout": 0.7563,
+      "f1_macro": 0.6927,
+      "f1_weighted": 0.7434,
+      "roc_auc_macro": 0.8767,
+      "roc_auc_dropout": 0.9093,
+      "confusion_matrix": [
+        [
+          194,
+          66,
+          24
+        ],
+        [
+          24,
+          102,
+          33
+        ],
+        [
+          11,
+          82,
+          349
+        ]
+      ]
+    },
+    {
+      "model": "Random Forest",
+      "recall_dropout": 0.7113,
+      "precision_dropout": 0.8211,
+      "f1_dropout": 0.7623,
+      "f1_macro": 0.7031,
+      "f1_weighted": 0.7595,
+      "roc_auc_macro": 0.8882,
+      "roc_auc_dropout": 0.9117,
+      "confusion_matrix": [
+        [
+          202,
+          42,
+          40
+        ],
+        [
+          32,
+          77,
+          50
+        ],
+        [
+          12,
+          34,
+          396
+        ]
+      ]
+    },
+    {
+      "model": "XGBoost",
+      "recall_dropout": 0.7148,
+      "precision_dropout": 0.812,
+      "f1_dropout": 0.7603,
+      "f1_macro": 0.7041,
+      "f1_weighted": 0.7529,
+      "roc_auc_macro": 0.8883,
+      "roc_auc_dropout": 0.9154,
+      "confusion_matrix": [
+        [
+          203,
+          50,
+          31
+        ],
+        [
+          31,
+          97,
+          31
+        ],
+        [
+          16,
+          67,
+          359
+        ]
+      ]
+    }
+  ],
+  "top_shap_features_dropout": [
+    {
+      "feature": "Curricular units 2nd sem (approved)",
+      "label_es": "Materias aprobadas 2do sem.",
+      "mean_abs_shap": 0.76915
+    },
+    {
+      "feature": "Tuition fees up to date",
+      "label_es": "Pagos de matrícula al día",
+      "mean_abs_shap": 0.33929
+    },
+    {
+      "feature": "Curricular units 1st sem (approved)",
+      "label_es": "Materias aprobadas 1er sem.",
+      "mean_abs_shap": 0.20147
+    },
+    {
+      "feature": "Age at enrollment",
+      "label_es": "Edad al ingreso",
+      "mean_abs_shap": 0.15798
+    },
+    {
+      "feature": "Course",
+      "label_es": "Programa académico",
+      "mean_abs_shap": 0.15631
+    },
+    {
+      "feature": "Curricular units 2nd sem (enrolled)",
+      "label_es": "Materias matriculadas 2do sem.",
+      "mean_abs_shap": 0.14909
+    },
+    {
+      "feature": "Admission grade",
+      "label_es": "Puntaje de admisión",
+      "mean_abs_shap": 0.13093
+    },
+    {
+      "feature": "Unemployment rate",
+      "label_es": "Tasa de desempleo regional",
+      "mean_abs_shap": 0.11817
+    },
+    {
+      "feature": "Curricular units 2nd sem (grade)",
+      "label_es": "Promedio de notas 2do sem.",
+      "mean_abs_shap": 0.11657
+    },
+    {
+      "feature": "Gender",
+      "label_es": "Género",
+      "mean_abs_shap": 0.0839
+    },
+    {
+      "feature": "Mother's occupation",
+      "label_es": "Ocupación de la madre",
+      "mean_abs_shap": 0.08116
+    },
+    {
+      "feature": "Displaced",
+      "label_es": "Movilidad geográfica / Desplazado",
+      "mean_abs_shap": 0.0798
+    },
+    {
+      "feature": "Debtor",
+      "label_es": "Estado deudor / Mora financiera",
+      "mean_abs_shap": 0.07824
+    },
+    {
+      "feature": "Curricular units 2nd sem (evaluations)",
+      "label_es": "Evaluaciones presentadas 2do sem.",
+      "mean_abs_shap": 0.07743
+    },
+    {
+      "feature": "GDP",
+      "label_es": "Variación del PIB",
+      "mean_abs_shap": 0.074
+    }
+  ]
+}

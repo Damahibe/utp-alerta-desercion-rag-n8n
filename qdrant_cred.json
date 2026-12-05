@@ -1,0 +1,10 @@
+[
+  {
+    "name": "Qdrant Local Service",
+    "type": "qdrantApi",
+    "data": {
+      "qdrantUrl": "http://qdrant:6333",
+      "apiKey": ""
+    }
+  }
+]

@@ -1,0 +1,219 @@
+{
+  "name": "Automated daily email analysis & summary with Ollama and Gmail",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e4c5b369-0734-4b52-9bc5-7096d2719a90",
+      "name": "When clicking ‘Test step’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-e5f6-4a1b-8c2d-3e4f5a6b7c8d",
+      "name": "Schedule Trigger (8:00 AM)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 15,
+        "simple": false,
+        "filters": {
+          "q": "newer_than:1d"
+        },
+        "options": {}
+      },
+      "id": "f2a1c4e8-5b3d-4e9a-9c7f-1d8b2e5a6f3b",
+      "name": "Gmail (Get many messages)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        460,
+        340
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gmail_oauth_credential",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "emails",
+        "include": "specifiedFields",
+        "fieldsToInclude": "id,threadId,snippet,from,subject,date"
+      },
+      "id": "c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        680,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Eres un Asistente Ejecutivo de Inteligencia Artificial de alto nivel especializado en productividad y gestión de correo electrónico.\n\nA continuación tienes los correos recibidos recientemente en formato estructurado:\n{{ JSON.stringify($json.emails || $json.data || $input.all()) }}\n\nTu objetivo es realizar un análisis exhaustivo y redactar un informe diario ejecutivo en formato HTML/Markdown limpio y profesional en español.\n\nEstructura obligatoria del informe:\n<h2>📬 Resumen Ejecutivo Diario de Bandeja de Entrada</h2>\n<p><strong>Fecha de corte:</strong> {{ $now.format('dd/MM/yyyy HH:mm') }} | <strong>Total correos analizados:</strong> {{ ($json.emails && $json.emails.length) || ($input.all() && $input.all().length) || 0 }}</p>\n\n<hr/>\n\n<h3>🚨 1. Asuntos Urgentes y Acciones Inmediatas</h3>\n(Menciona cualquier correo que requiera respuesta urgente, tenga fechas límite de entrega hoy/mañana o reporte incidentes. Si no hay nada urgente, escribe: <em>'No se identificaron asuntos urgentes que requieran atención inmediata.'</em>)\n\n<h3>📌 2. Resumen Temático de Correos</h3>\n(Agrupa los correos por temas o proyectos. Por cada correo o grupo relevante indica: Remitente, Asunto principal y Síntesis de 1 a 2 oraciones con lo importante).\n\n<h3>📋 3. Plan de Acción y Tareas Pendientes (To-Do List)</h3>\n(Crea una lista de viñetas con tareas concretas a realizar basadas en las solicitudes de los correos).\n\n<h3>💡 4. Avisos Informativos y Notificaciones Automáticas</h3>\n(Menciona brevemente boletines, confirmaciones o notificaciones que no requieren acción).\n\nMantén un tono conciso, estructurado, ejecutivo y fácil de leer.",
+        "options": {
+          "systemMessage": "Eres un asistente ejecutivo especializado en resumir correos de forma estructurada, profesional y concisa en español."
+        }
+      },
+      "id": "b3e4f5a6-7c8d-4e9f-0a1b-2c3d4e5f6a7b",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        920,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.2",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "d5e6f7a8-9b0c-4d1e-2f3a-4b5c6d7e8f9a",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        920,
+        540
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "ollama_local_credential",
+          "name": "Ollama Local Service"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "danielhincapie25@gmail.com",
+        "subject": "=📬 Resumen Diario Ejecutivo de Correos - {{ $now.format('yyyy-MM-dd') }}",
+        "emailType": "html",
+        "message": "={{ $json.output || $json.text }}",
+        "options": {}
+      },
+      "id": "a9b8c7d6-e5f4-3a2b-1c0d-9e8f7a6b5c4d",
+      "name": "Gmail (Send a message)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1180,
+        340
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gmail_oauth_credential",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Test step’": {
+      "main": [
+        [
+          {
+            "node": "Gmail (Get many messages)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger (8:00 AM)": {
+      "main": [
+        [
+          {
+            "node": "Gmail (Get many messages)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail (Get many messages)": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Gmail (Send a message)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c85d7b51-789a-412e-a2b1-6a4e9b72f123",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "local-utp-instance"
+  },
+  "id": "utp-reto-n8n-ollama-gmail",
+  "tags": []
+}
