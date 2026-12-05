@@ -51,8 +51,8 @@ flowchart LR
 
 ### 1. Clonar el repositorio
 ```bash
-git clone <URL_DE_TU_REPOSITORIO_EN_GITHUB>
-cd <NOMBRE_DEL_REPOSITORIO>
+git clone https://github.com/Damahibe/utp-alerta-desercion-rag-n8n.git
+cd utp-alerta-desercion-rag-n8n
 ```
 
 ### 2. Opción A — Despliegue automático (macOS / Linux / Git Bash)
