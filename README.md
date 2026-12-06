@@ -80,13 +80,13 @@ Este script levanta los 5 contenedores, entrena automáticamente el modelo ML + 
 
 3. **Inicializar las tablas en PostgreSQL (`rag_database`):**
    ```bash
-   docker exec -i postgres_rag psql -U utp_admin -d rag_database < seed_utp_postgres.sql
+   docker exec -i postgres_rag psql -U utp_admin -d rag_database < seeds/seed_utp_postgres.sql
    docker exec -i postgres_rag psql -U utp_admin -d rag_database < ml-desercion/init_alertas_table.sql
    ```
 
 4. *(Opcional)* **Poblar la colección vectorial en Qdrant para el flujo RAG sin SQL:**
    ```bash
-   python3 seed_qdrant.py
+   python3 seeds/seed_qdrant.py
    ```
 
 ---
@@ -100,11 +100,10 @@ Este script levanta los 5 contenedores, entrena automáticamente el modelo ML + 
      - User: `utp_admin` | Password: `utp_secret_password` | SSL: `disable`
    - **Ollama (`Ollama account`):** Base URL: `http://ollama:11434`
    - **Qdrant (`Qdrant Local Service`):** URL: `http://qdrant:6333`
-3. Importa los workflows JSON desde el menú de n8n (*Import from File*):
-   - **`workflow_alerta_desercion_ml.json`** — Alerta temprana de deserción (Webhook/Manual -> ML+SHAP -> IF -> Ollama Llama 3.2 -> PostgreSQL).
-   - **`workflow_rag_sin_sql.json`** — Chatbot RAG vectorial con Qdrant + `nomic-embed-text` + `llama3.2`.
-   - **`workflow_rag_con_sql.json`** — Agente Text-to-SQL + PGVector sobre PostgreSQL.
-   - **`workflow_daily_email_summary_ollama.json`** — Resumen diario automatizado de correos con Ollama + Gmail.
+3. Importa los workflows JSON de la carpeta `workflows/` (*Import from File*):
+   - **`workflows/workflow_alerta_desercion_ml.json`** — Alerta temprana de deserción (Webhook/Manual -> ML+SHAP -> IF -> Ollama Llama 3.2 -> PostgreSQL).
+   - **`workflows/workflow_rag_sin_sql.json`** — Chatbot RAG vectorial con Qdrant + `nomic-embed-text` + `llama3.2`.
+   - **`workflows/workflow_rag_con_sql.json`** — Agente Text-to-SQL + PGVector sobre PostgreSQL.
 4. Asocia las credenciales creadas a los nodos correspondientes y **activa/publica** el workflow `workflow_alerta_desercion_ml.json`.
 
 ---
@@ -192,23 +191,25 @@ Dataset oficial: *Predict Students' Dropout and Academic Success* (UCI ML Reposi
 
 ```text
 .
-├── docker-compose.yml                      # Orquestación de los 5 contenedores en rag-network
-├── setup.sh                                # Script de despliegue rápido en un comando
-├── README.md                               # Guía completa de instalación, uso y resultados
-├── seed_utp_postgres.sql                   # Esquema académico y datos iniciales PostgreSQL
-├── seed_qdrant.py                          # Carga de embeddings de reglamento UTP en Qdrant
-├── workflow_alerta_desercion_ml.json       # Flujo n8n: Alerta Temprana ML + SHAP + Ollama + SQL
-├── workflow_rag_sin_sql.json               # Flujo n8n: RAG vectorial con Qdrant
-├── workflow_rag_con_sql.json               # Flujo n8n: RAG con SQL + PGVector
-├── workflow_daily_email_summary_ollama.json# Flujo n8n: Resumen diario de Gmail con Ollama
+├── docker-compose.yml                        # Orquestación de los 5 contenedores en rag-network
+├── setup.sh                                  # Script de despliegue rápido en un comando
+├── README.md                                 # Guía completa de instalación, uso y resultados
+├── .gitignore                                # Exclusión de archivos temporales y binarios regenerables
+├── workflows/
+│   ├── workflow_alerta_desercion_ml.json     # Flujo principal: Alerta Temprana ML + SHAP + Ollama + SQL
+│   ├── workflow_rag_sin_sql.json             # Flujo RAG vectorial con Qdrant
+│   └── workflow_rag_con_sql.json             # Flujo RAG con SQL + PGVector
+├── seeds/
+│   ├── seed_utp_postgres.sql                 # Esquema académico y datos iniciales PostgreSQL
+│   └── seed_qdrant.py                        # Carga de embeddings de reglamento UTP en Qdrant
 └── ml-desercion/
-    ├── Dockerfile                          # Imagen Python 3.11-slim para el servicio ML
-    ├── requirements.txt                    # FastAPI, scikit-learn, XGBoost, SHAP, Matplotlib
-    ├── train_model.py                      # Entrenamiento, comparación y gráficas SHAP
-    ├── app.py                              # API REST (/health, /metrics, /sample-students, /predict)
-    ├── init_alertas_table.sql              # DDL de la tabla alertas_desercion
-    ├── data/data.csv                       # Dataset oficial UCI (4.424 registros)
-    └── artifacts/                          # Métricas JSON y gráficas PNG generadas
+    ├── Dockerfile                            # Imagen Python 3.11-slim para el servicio ML
+    ├── requirements.txt                      # FastAPI, scikit-learn, XGBoost, SHAP, Matplotlib
+    ├── train_model.py                        # Entrenamiento, comparación y gráficas SHAP
+    ├── app.py                                # API REST (/health, /metrics, /sample-students, /predict)
+    ├── init_alertas_table.sql                # DDL de la tabla alertas_desercion
+    ├── data/data.csv                         # Dataset oficial UCI (4.424 registros)
+    └── artifacts/                            # Métricas JSON y gráficas PNG generadas
 ```
 
 ---

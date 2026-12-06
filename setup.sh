@@ -29,13 +29,13 @@ docker exec ollama ollama pull nomic-embed-text
 echo "[4/5] Inicializando tablas en PostgreSQL (rag_database)..."
 TABLE_EXISTS=$(docker exec postgres_rag psql -U utp_admin -d rag_database -tAc "SELECT to_regclass('public.estudiantes');")
 if [ "$TABLE_EXISTS" != "estudiantes" ]; then
-  docker exec -i postgres_rag psql -U utp_admin -d rag_database < seed_utp_postgres.sql
+  docker exec -i postgres_rag psql -U utp_admin -d rag_database < seeds/seed_utp_postgres.sql
 fi
 docker exec -i postgres_rag psql -U utp_admin -d rag_database < ml-desercion/init_alertas_table.sql
 
 echo "[5/5] Sembrando base vectorial Qdrant (si aplica)..."
 if command -v python3 >/dev/null 2>&1; then
-  python3 seed_qdrant.py || echo "      [Nota] Puedes ejecutar 'python3 seed_qdrant.py' manualmente más tarde."
+  python3 seeds/seed_qdrant.py || echo "      [Nota] Puedes ejecutar 'python3 seeds/seed_qdrant.py' manualmente más tarde."
 fi
 
 echo ""

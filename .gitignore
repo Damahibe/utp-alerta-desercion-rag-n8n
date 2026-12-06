@@ -9,15 +9,21 @@ __pycache__/
 .venv/
 venv/
 
-# Variables locales y secretos
+# Variables locales y credenciales
 .env
 .env.local
+*_cred.json
 
 # Binarios grandes regenerables (se generan automáticamente al levantar Docker)
 ml-desercion/data/*.zip
 ml-desercion/artifacts/*.joblib
 
-# Workflows temporales de prueba
-test_postgres_wf.json
-test_postgres_tool_wf.json
+# Entregas previas, capturas locales y scripts auxiliares (conservados solo en local)
+Entrega_*.docx
+Entrega_*.md
+generate_*.py
+capturas/
+init-rag-network.sh
+workflow_daily_email_summary_ollama.json
+test_*_wf.json
 test_rag_sql_workflow.json
